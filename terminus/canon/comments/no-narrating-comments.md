@@ -41,6 +41,7 @@ Flag a comment that:
 - lists what a member returns or throws (`null when ...`, `Throws X when ...`) that its signature or body already shows
 - uses words the code never defines ("hold false", "sent service", "to the lock")
 - appears on most lines of a block, or on most members of a type, especially in tests
+- justifies the code by another product or client ("as the macOS client does", "matching the Linux tunneler")
 
 ## example
 

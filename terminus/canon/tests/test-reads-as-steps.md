@@ -10,7 +10,8 @@ territory:
 
 A test body reads top to bottom as the steps it takes and the facts it checks. Each case is its own named subtest
 function, each value a check reads is bound to a named variable first, and each check is one testify `require` or
-`assert` call on its own line. A test function declares no types.
+`assert` call on its own line. A test function declares no types. A test file declares no `const` or `var` at
+package level, and a value sits inline where a test reads it.
 
 ## why
 
@@ -28,6 +29,13 @@ Flag a test that:
 - joins two checks in one condition (`a || !b`)
 - nests a call inside another call's or a check's arguments instead of binding it to a named variable first
 - repeats a type assertion (`pressed.(zenModel)`) instead of binding its result once
+- declares a `const` or `var` at package level in a test file, such as test logins or a named timeout
+  (`userProxyTestTimeout = 90 * time.Second`)
+- gives a test a timeout of its own where the default fits, or a different one than the repo's other tests that do the
+  same slow step (a daemon restart)
+- hangs the tests on a fixture struct that holds only constants or the package's shared state, where no state is
+  created for the tests to share
+- calls a helper that takes a function or more than four parameters to switch what it does per caller
 
 ## example
 
@@ -60,7 +68,8 @@ Good:
 
 ## boundary
 
-Do not flag a type declared at package level in a test file (a fake, a fixture), or a loop that applies the same one
-check to every item of a list of plain values, as long as no item carries its own expected result. Do not flag a
-golden test that finds its cases as folders or files on disk at run time and compares each to the expected output
-stored beside it, since a new case is added by capturing data, not by writing code.
+Do not flag a type declared at package level in a test file (a fake, or a fixture holding state created for the tests to
+share, such as signers made on a controller), or a loop that applies the same one check to every item of a list of plain
+values, as long as no item carries its own expected result. Do not flag a golden test that finds its cases as folders or
+files on disk at run time and compares each to the expected output stored beside it, since a new case is added by
+capturing data, not by writing code.
