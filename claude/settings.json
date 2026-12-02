@@ -117,6 +117,9 @@
     "defaultMode": "auto"
   },
   "model": "opus",
+  "env": {
+    "MSYS_NO_PATHCONV": "1"
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -124,7 +127,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh -NoProfile -File ~/dev/windows-dev/claude/hooks/pre-tool-use-hook.ps1",
+            "command": "pwsh -NoProfile -File \"$USERPROFILE/dev/windows-dev/claude/hooks/pre-tool-use-hook.ps1\"",
             "timeout": 5
           }
         ]
@@ -136,7 +139,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh -NoProfile -File ~/dev/windows-dev/herdr/focus-file/record-edited-dir.ps1",
+            "command": "pwsh -NoProfile -File \"$USERPROFILE/dev/windows-dev/herdr/focus-file/record-edited-dir.ps1\"",
             "timeout": 15
           }
         ]
@@ -146,7 +149,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh -NoProfile -File ~/dev/windows-dev/claude/hooks/lint-edited-lines.ps1",
+            "command": "pwsh -NoProfile -File \"$USERPROFILE/dev/windows-dev/claude/hooks/lint-edited-lines.ps1\"",
             "timeout": 30
           }
         ]
@@ -169,7 +172,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pwsh -NoProfile -File ~/dev/windows-dev/claude/hooks/label-herdr-workspace.ps1",
+            "command": "pwsh -NoProfile -File \"$USERPROFILE/dev/windows-dev/claude/hooks/label-herdr-workspace.ps1\"",
             "timeout": 10
           }
         ]
@@ -179,7 +182,7 @@
   "bashOutputMaxChars": 10000,
   "statusLine": {
     "type": "command",
-    "command": "pwsh -NoProfile -File ~/dev/windows-dev/claude/statusline.ps1"
+    "command": "pwsh -NoProfile -File \"$USERPROFILE/dev/windows-dev/claude/statusline.ps1\""
   },
   "enabledPlugins": {
     "gopls-lsp@claude-plugins-official": true,

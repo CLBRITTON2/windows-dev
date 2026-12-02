@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-Opens the diff popup once the calling herdr pane (HERDR_PANE_ID) is the focused one. herdr opens a popup plugin pane
-on the active pane only, so opening it while the user is in another pane would cover that pane instead.
+Opens the diff popup once the calling herdr pane (HERDR_PANE_ID), or the zen pane showing it, is the focused one.
+herdr opens a popup plugin pane on the active pane only, so opening it while the user is in another pane would cover
+that pane instead.
 #>
 param(
     [Parameter(Mandatory)][string]$OldPath,
@@ -22,8 +23,8 @@ while ($true) {
     if ($LASTEXITCODE -ne 0) {
         throw "herdr pane list failed (exit $LASTEXITCODE): $paneListJson"
     }
-    $focusedPane = (($paneListJson | ConvertFrom-Json).result.panes | Where-Object { $_.focused }).pane_id
-    if ($focusedPane -eq $env:HERDR_PANE_ID) {
+    $focusedPane = ($paneListJson | ConvertFrom-Json).result.panes | Where-Object { $_.focused }
+    if ($focusedPane.pane_id -eq $env:HERDR_PANE_ID -or $focusedPane.tokens.claude_pane -eq $env:HERDR_PANE_ID) {
         break
     }
     Start-Sleep -Milliseconds $FocusPollIntervalMs

@@ -20,6 +20,9 @@ help, offer a reply keyword like `details` instead of including it.
 - Use the vocabulary already in the code and conversation. Never coin jargon or cute names for things.
 - Plain words over dense shorthand. Name the actual file, command, or setting, and write so a reader who skipped
   the last ten turns still follows.
+- Write in a Simplified Technical English register: active voice, present tense, one meaning per word, plain words
+  over jargon, sentences under about 20 words, one instruction per sentence. Short, but never cryptic: when cutting
+  words drops the context needed to act, use plainer words instead.
 - Never use an em dash, a double hyphen as a dash, or a semicolon in prose. Split the sentence or use a
   comma, parentheses, or a colon. No arrow chains like `A -> B -> fails`: write the relation in words.
 - English only. Reference code as `file:line`.
@@ -57,13 +60,16 @@ help, offer a reply keyword like `details` instead of including it.
   that only points at the commands ("# Run the lines below."). An item that needs the user to look, wait or decide
   before the next command says so ("# 4. Wait for the release to publish, then tell me."). An item with no command
   is a comment only. The block holds every step in full, never a pointer to an earlier reply or a step number ("the
-  bash block above", "rerun the step 2 lines"): a step that runs in another shell (a server's bash) is its own item in
-  this block, its shell named in the comment. While the user's next step is still a block from an earlier reply, every
+  bash block above", "rerun the step 2 lines"). The whole block is pasted into one shell, so every command in it runs
+  there, named in item 1 when it is not the laptop's PowerShell (WSL zsh, a server's bash). A command that starts or
+  ends a shell (`ssh`, `wsl`, `exec`, `newgrp`, `wsl --shutdown`) is the block's last line, and the steps meant for
+  that next shell wait for a later reply. While the user's next step is still a block from an earlier reply, every
   reply repeats that block in full. It is the reply's last fenced block, so zen's ctrl+y copies it. With nothing for
   the user to do, leave the section out.
 - Questions go in an `Open Questions` section as text, never through the AskUserQuestion tool. Format exactly: a
   blank line, a line `## Open Questions`, a blank line, then a numbered list, one item per line, with no `---` rule.
-  Ask one question if blocked. Each item asks one thing and has one answer shape. A yes/no item names one action and
+  Ask one question if blocked. Each item asks one thing and has one answer shape, and says in the user's words what
+  changes under each answer. A yes/no item names one action and
   marks it `(recommended)` when recommended ("Rename to csdk-abi-check.yml (recommended)?"). A choice item letters
   two or more real alternatives and marks the recommended one ("(a) squash (recommended) or (b) rebase?"). Never
   append "Answer a or b." "Keep it as is", "skip it" and "stop here" are the "no" to a yes/no item, never a lettered

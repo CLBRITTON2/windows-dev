@@ -26,8 +26,14 @@ only the ones that earn their place. Touch comments and doc strings, never code 
 - Changelog prose ("added to fix X"). Git is the changelog.
 - Empty decorative banners that only restate the symbol below them (`// ==== helpers ====` above a helpers
   block).
-- Apologies and obvious justifications ("bit hacky but works").
+- Obvious justifications that excuse nothing ("this is needed").
 - Dead comments: commented-out code, docs for params or returns that no longer exist.
+
+## Delete and report as a hack
+
+An excuse comment apologizes for or works around a hacky implementation ("bit hacky but works", "temporary
+until X", "workaround for Y" with no pointer). Delete the comment and report the hack, so the code gets fixed
+instead of copied. Do not fix the code here. The user turns each reported hack into a card or an issue.
 
 ## Keep (and still tighten to one terse line)
 
@@ -71,8 +77,9 @@ location is worse than a miss. If you cannot confirm it, drop it.
 
 1. Removed: `path:LINE`, comment in quotes, short reason.
 2. Rewrote: `path:LINE`, before then after in quotes, reason.
-3. Rename suggestions (not done): `path:LINE`, the identifier, the name that lets the comment die.
-4. Borderline kept, with why.
+3. Hacks to fix: `path:LINE`, the excuse comment in quotes, what the code does wrong, and the real fix.
+4. Rename suggestions (not done): `path:LINE`, the identifier, the name that lets the comment die.
+5. Borderline kept, with why.
 
-End with a count (removed N, rewrote M, K renames) and one instruction: re-read the diff as the next
+End with a count (removed N, rewrote M, H hacks, K renames) and one instruction: re-read the diff as the next
 maintainer, confirm nothing load-bearing was cut. No praise.

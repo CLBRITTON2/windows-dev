@@ -36,6 +36,8 @@ terminus reviews, scratch files, context upkeep) lives in `~/dev/agents/CLAUDE.m
 - The Bash tool is Git Bash. Write Windows paths with forward slashes (`C:/Users/...`) or quoted, since Bash strips
   unquoted backslashes. Start every `gh api` call with `gh api -X GET`. Run a PowerShell script with
   `pwsh -NoProfile -File <script>`, never `-ExecutionPolicy Bypass`.
+- Never `cd` in the Bash tool. Pass absolute paths, or the tool's own directory flag (`git -C`, `go -C`).
+- Open a file with the Read tool before editing it. A `cat` or `sed` read does not count for Edit.
 
 ## GitHub Actions
 
