@@ -40,6 +40,10 @@ Read the full diff yourself for what the reviewers do not weigh:
 - SCOPE: a fix spread to paths that never failed. Each touched site needs the failing test or run that proves it.
 - CHURN: lines changed against the base with no correctness or hygiene value. Restoring the base's text is the fix.
   Formatter churn and code moved to where it belongs are not churn, and churn never outranks correctness.
+- CHURN, whole function: for each function the branch rewrites or splits into new helpers, draft in the scratchpad
+  the smallest patch on top of the base's version that gives the same behavior, and measure both against the base.
+  When the draft is smaller, the rewrite is a finding, however clean its new code reads on its own. Reviewers judge
+  the new code in isolation and miss this, so never skip it.
 - HYGIENE: a helper with one user in a shared header or module. Ask when it could plausibly serve other callers.
 
 Tag every finding with one category (SCOPE, DEAD, DRY, CHURN, HYGIENE, TEST, COMMENT, SIMPLIFY, CODE). While finding:

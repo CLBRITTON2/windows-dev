@@ -73,7 +73,13 @@ if ($payload.tool_name -eq 'Bash') {
     $commitWritingTargets = [regex]::Matches([string]$payload.tool_input.command,
         'git\s+-C\s+(?:"([^"]+)"|''([^'']+)''|(\S+))\s+(?:commit|cherry-pick|rebase)\b') |
         ForEach-Object { ($_.Groups[1..3] | Where-Object Success | Select-Object -First 1).Value }
-    $touchedDirs = @($commitWritingTargets | ForEach-Object { $_ -replace '^~(?=[\\/])', $HOME })
+    # A new worktree is recorded before its first commit, so perusal offers the laptop copy as soon as it exists.
+    $worktreeAddOptions = '(?:(?:-q|--quiet|--detach|-f|--force)\s+|-[bB]\s+\S+\s+)*'
+    $addedWorkTrees = [regex]::Matches([string]$payload.tool_input.command,
+        "git\s+-C\s+(?:`"[^`"]+`"|'[^']+'|\S+)\s+worktree\s+add\s+$worktreeAddOptions(?:`"([^`"]+)`"|'([^']+)'|(\S+))") |
+        ForEach-Object { ($_.Groups[1..3] | Where-Object Success | Select-Object -First 1).Value }
+    $touchedDirs = @(@($commitWritingTargets) + @($addedWorkTrees) | Where-Object { $_ } |
+        ForEach-Object { $_ -replace '^~(?=[\\/])', $HOME })
 } elseif ($payload.tool_input.notebook_path) {
     $touchedDirs = @(Split-Path -Parent $payload.tool_input.notebook_path)
 } elseif ($payload.tool_input.file_path) {
