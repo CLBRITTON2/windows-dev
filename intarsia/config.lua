@@ -158,10 +158,11 @@ return {
         -- How it unfolds and how the toggle turns is style.conf's. While a tray module shows, the bar receives the
         -- icons in the taskbar's place and passes each on to it, so the taskbar still has them all once the bar exits.
         tray = { type = "tray", icon = "\u{F054}" },
-        -- Open OpenZiti and NetFoundry PRs and issues: the count, each section's count in the tooltip, and a click opens
-        -- a menu of them, where picking one opens its page and a section's header opens its search. Each count also
-        -- writes the menu to a file, so opening it only reads that. GitHub allows 10 unauthenticated searches a minute,
-        -- and each count takes three.
+        -- Open OpenZiti and NetFoundry PRs and issues, and open PRs on personal repos: the count, each section's count
+        -- in the tooltip, and a click opens a menu of them, where picking one opens its page and a section's header
+        -- opens its search. Each count also writes the menu to a file, so opening it only reads that. GitHub allows 10
+        -- unauthenticated searches a minute, and each count takes four. An open personal PR adds a ! to the count
+        -- and sets the attention class.
         ziti = {
             type = "custom",
             command = { "pwsh.exe", "-NoProfile", "-NonInteractive", "-Command",
@@ -169,7 +170,7 @@ return {
             run = "interval",
             timeout = 45,
             output = "json",
-            classes = {},
+            classes = { "attention" },
             format = "{text}",
             icon = "\u{F02A4}",
             interval = 120,

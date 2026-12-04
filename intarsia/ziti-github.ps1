@@ -1,6 +1,7 @@
 # Prints the open PR and issue count as intarsia custom module JSON, one section per tooltip line, and writes the same
 # searches as an intarsia menu to $MenuPath, so opening the menu only reads a file. Each section's header opens its
-# GitHub search, each entry its page, the URL being the id on_select gets.
+# GitHub search, each entry its page, the URL being the id on_select gets. An open PR on a personal repo, which nobody
+# else watches, adds a ! to the count and sets the attention class.
 
 $ErrorActionPreference = 'Stop'
 # The bar reads stdout as UTF-8.
@@ -9,15 +10,17 @@ $ErrorActionPreference = 'Stop'
 $GitHubUser = 'CLBRITTON2'
 $GitHubOrgs = 'org:openziti org:netfoundry'
 $MenuPath = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'intarsia\ziti-menu.json'
-# A menu holds at most 50 items: three headers, 15 under each and the two separators between them.
-$PerSection = 15
+# A menu holds at most 50 items: four headers, 10 under each and the three separators between them.
+$PerSection = 10
 # What a 560px menu fits of its 9px-wide monospace characters, the repo and number included.
 $EntryLength = 56
 $RepoAliases = @{ 'desktop-edge-win' = 'ZDEW'; 'ziti-tunnel-sdk-c' = 'ZET' }
 $GhPath ='C:\Program Files\GitHub CLI\gh.exe'
 
-# Disjoint (pr against issue, assigned excludes author), so their totals add up.
-$ZitiSections = @(
+$PersonalSection = [pscustomobject]@{ Title = 'Personal projects'; Type = 'pullrequests'; Query = "user:$GitHubUser is:open is:pr" }
+# Disjoint (pr against issue, assigned excludes author, the orgs against the user's own repos), so their totals add up.
+$Sections = @(
+    $PersonalSection
     [pscustomobject]@{ Title = 'Pull requests'; Type = 'pullrequests'; Query = "$GitHubOrgs is:open is:pr author:$GitHubUser" }
     [pscustomobject]@{ Title = 'Issues'; Type = 'issues'; Query = "$GitHubOrgs is:open is:issue author:$GitHubUser" }
     [pscustomobject]@{ Title = 'Assigned to me'; Type = 'issues'; Query = "$GitHubOrgs is:open is:issue assignee:$GitHubUser -author:$GitHubUser" }
@@ -109,16 +112,20 @@ function Write-Menu {
 $lines = @()
 $items = @()
 $total = 0
-foreach ($section in $ZitiSections) {
+$personalCount = 0
+foreach ($section in $Sections) {
     $result = Invoke-SectionSearch -Section $section -PerPage $PerSection
     $total += $result.total_count
+    if ($section -eq $PersonalSection) {
+        $personalCount = $result.total_count
+    }
     $lines += "$($section.Title) $($result.total_count)"
     if ($items.Count -gt 0) {
         $items += [pscustomobject]@{ separator = $true }
     }
     $items +=[pscustomobject]@{ id = Get-SectionSearchUrl -Section $section; text = "$($section.Title) ($($result.total_count))"; active = $true }
     foreach ($issue in $result.items) {
-        # Every search is within the two orgs, so the repo's own name, or its alias, is enough.
+        # Every search is within the two orgs or the user's own repos, so the repo's own name, or its alias, is enough.
         $repo = ($issue.repository_url -split '/')[-1]
         if ($RepoAliases.ContainsKey($repo)) {
             $repo = $RepoAliases[$repo]
@@ -129,4 +136,9 @@ foreach ($section in $ZitiSections) {
     }
 }
 Write-Menu -Path $MenuPath -Json ([pscustomobject]@{ items = $items } | ConvertTo-Json -Compress -Depth 3)
-[pscustomobject]@{ text = "$total"; tooltip = $lines -join "`n" } | ConvertTo-Json -Compress
+$moduleState = [ordered]@{ text = "$total"; tooltip = $lines -join "`n" }
+if ($personalCount -gt 0) {
+    $moduleState.text += '!'
+    $moduleState.class = 'attention'
+}
+[pscustomobject]$moduleState | ConvertTo-Json -Compress
