@@ -19,6 +19,7 @@ if ($json.tool_name -eq "Bash") {
             }
         })
 
+    $userName = [regex]::Escape((Split-Path $env:USERPROFILE -Leaf))
     # Global options before the subcommand, including those whose value is a separate word ('-c x=y', '-C <path>').
     $gitOptions = '(?:(?:-[cC]|--git-dir|--work-tree|--namespace)\s+\S+\s+|-\S+\s+)*'
     # '--sort' alone does not put 'git tag' in list mode, so it counts only before a listing flag or the end.
@@ -40,10 +41,10 @@ if ($json.tool_name -eq "Bash") {
     # A worktree's branch is the agent's own, while a clone's checkout and its branches are the user's.
     foreach ($historyRewrite in [regex]::Matches($dataUnquoted, "\bgit\s+(?<options>$gitOptions)(?:rebase|cherry-pick)(?![\w-])")) {
         $gitPath = [regex]::Match($historyRewrite.Groups['options'].Value, '(?:^|\s)-C\s+(?<path>\S+)').Groups['path'].Value -replace '\\', '/'
-        if ($gitPath -notmatch '(?i)^(?:(?:[a-z]:|/[a-z])?/users/(?:chris|claude)/dev/worktrees/|~/dev/worktrees/)[^/]' -or $gitPath -match '\.\.') {
+        if ($gitPath -notmatch "(?i)^[a-z]:/users/$userName/dev/worktrees/[^/]" -or $gitPath -match '\.\.') {
             @{
                 decision = "block"
-                reason   = "rebase and cherry-pick run only as 'git -C <unquoted absolute path under ~/dev/worktrees> ...', never in a clone's own checkout."
+                reason   = "rebase and cherry-pick run only as 'git -C <unquoted C:/Users/<user>/dev/worktrees/... path> ...', never in a clone's own checkout."
             } | ConvertTo-Json -Compress
             exit 0
         }
@@ -64,14 +65,14 @@ if ($json.tool_name -eq "Bash") {
 		$rest = $git.Groups['rest'].Value
 		$operands = @(($rest -replace '\s\d*>.*', '').Trim() -split '\s+' | Where-Object { $_ -and $_ -notlike '-*' })
 		# config, remote, branch, reflog, worktree and stash also write, so only their reading forms and worktree add pass.
-		$allowedWithPath = $subcommand -cmatch '^(status|log|diff|show|blame|rev-parse|rev-list|merge-base|ls-files|ls-tree|ls-remote|check-ignore|check-attr|grep|describe|shortlog|for-each-ref|cat-file|fsck|add|rm|commit|fetch|switch|rebase|cherry-pick)$' -or
+		$allowedWithPath = $subcommand -cmatch '^(status|log|diff|show|blame|rev-parse|rev-list|merge-base|ls-files|ls-tree|ls-remote|check-ignore|check-attr|grep|describe|shortlog|for-each-ref|cat-file|fsck|add|rm|mv|commit|fetch|switch|rebase|cherry-pick)$' -or
 			($subcommand -ceq 'tag' -and $rest -match "^$tagListing") -or
 			($subcommand -ceq 'config' -and $rest -notmatch '\s(--unset\S*|--add|--replace-all|--rename-section|--remove-section|--edit|-e)\b' -and
 				($rest -match '^\s+(get|list)\b|\s(--get\S*|--list|-l)\b' -or $operands.Count -eq 1)) -or
 			($subcommand -ceq 'remote' -and $rest -notmatch '^\s+(add|remove|rm|rename|set-\S+|prune|update)\b') -or
 			# git lists when given any of these flags, and refuses a branch name after -a or -r.
 			($subcommand -ceq 'branch' -and ($rest -match '\s(--(list|show-current|contains|no-contains|merged|no-merged|points-at|verbose|all|remotes)\b|-[alrv]+\b)' -or $operands.Count -eq 0)) -or
-			($subcommand -ceq 'archive' -and ($rest -replace '\\', '/') -notmatch '(?i)(?:-o\s*|--output[=\s]\s*)["'']?(?:(?:[a-z]:|/[a-z])?/users/(?:chris|claude)/dev/|~/dev/)') -or
+			($subcommand -ceq 'archive' -and ($rest -replace '\\', '/') -notmatch ('(?i)(?:-o\s*|--output[=\s]\s*)["'']?(?:(?:[a-z]:|/[a-z])?/users/' + $userName + '/dev/|~/dev/)')) -or
 			($subcommand -ceq 'hash-object' -and $rest -notmatch '\s-w\b') -or
 			($subcommand -ceq 'symbolic-ref' -and $rest -notmatch '\s(-d|--delete)\b' -and $operands.Count -le 1) -or
 			($subcommand -ceq 'reflog' -and $rest -notmatch '^\s+(expire|delete)\b') -or
@@ -80,7 +81,7 @@ if ($json.tool_name -eq "Bash") {
 		if ($git.Groups['options'].Value -cmatch '(^|\s)(-C\s|--git-dir|--work-tree)' -and -not $allowedWithPath) {
 			@{
 				decision = "block"
-				reason   = "'git -C <path>' and 'git --git-dir=<path>' allow only add, rm, commit, fetch, switch, worktree add, rebase and cherry-pick under ~/dev/worktrees, the read-only subcommands (status, log, diff, show, blame, rev-parse, rev-list, merge-base, ls-files, ls-tree, ls-remote, check-ignore, check-attr, grep, describe, shortlog, for-each-ref, cat-file, fsck) and the reading forms of tag, config, remote, branch, reflog, worktree list, stash list/show, hash-object without -w, symbolic-ref and archive to a path outside ~/dev."
+				reason   = "'git -C <path>' and 'git --git-dir=<path>' allow only add, rm, mv, commit, fetch, switch, worktree add, rebase and cherry-pick under C:/Users/<user>/dev/worktrees, the read-only subcommands (status, log, diff, show, blame, rev-parse, rev-list, merge-base, ls-files, ls-tree, ls-remote, check-ignore, check-attr, grep, describe, shortlog, for-each-ref, cat-file, fsck) and the reading forms of tag, config, remote, branch, reflog, worktree list, stash list/show, hash-object without -w, symbolic-ref and archive to a path outside ~/dev."
 			} | ConvertTo-Json -Compress
 			exit 0
 		}
@@ -95,13 +96,25 @@ if ($json.tool_name -eq "Bash") {
 		exit 0
 	}
 	
-	$unquoted = $cmd -replace $quotedString, '""'
+	# Bash keeps backslashes inside a heredoc body, so a script written through one may hold Windows paths.
+	$withoutHeredocBodies = [regex]::Replace($cmd, '(?s)<<-?\s*[''"]?(?<delimiter>\w+)[''"]?[^\n]*\n.*?\n\s*\k<delimiter>[ \t]*(?=\n|$)', '')
+	$unquoted = $withoutHeredocBodies -replace $quotedString, '""'
 
 	# Bash strips unquoted backslashes, so 'C:\Users\x\out.png' becomes a junk file named 'C:Usersxout.png' in the cwd.
 	if ($unquoted -match '(?<![\w/])[A-Za-z]:\\') {
 		@{
 			decision = "block"
 			reason   = "Write Windows paths with forward slashes (C:/Users/...) or quote them. Bash strips unquoted backslashes."
+		} | ConvertTo-Json -Compress
+		exit 0
+	}
+
+	# MSYS_NO_PATHCONV=1 in settings.json stops Git Bash from turning '/c/...' into 'C:/...', and bash expands '~/' to
+	# '/c/Users/...', which git, pwsh, go and the other native programs reject.
+	if ($unquoted -match '(?<=\s)(?:~|/[A-Za-z])/') {
+		@{
+			decision = "block"
+			reason   = "Write paths as C:/Users/<user>/... Under MSYS_NO_PATHCONV=1, '~/' and '/c/' reach native programs (git, pwsh, go) as '/c/Users/...', which they reject."
 		} | ConvertTo-Json -Compress
 		exit 0
 	}

@@ -35,6 +35,8 @@ Flag:
   mirrors, under a different name
 - a synonym for a term the surrounding code uses everywhere, such as `fetch` where every sibling says `load`
 - a new name built from generic words where the mirrored repo already has a specific name for the same thing
+- a second name that splits one concept in two, such as `set_proxy` beside `set_session_proxy`, where both take the
+  same input and the code treats them the same way
 
 ## example
 
