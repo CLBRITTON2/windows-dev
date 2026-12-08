@@ -75,7 +75,7 @@ return {
         },
         cpu = {
             type = "cpu",
-            format = "{usage}%", -- {usage} is a whole percent
+            format = "{usage:>2}%", -- {usage} is a whole percent, padded to two characters so the width holds
             -- {ghz} is the current clock speed as a double, {max_core} the busiest logical processor as a whole percent,
             -- and {cores} every logical processor's usage, four to a line
             tooltip = "Speed {ghz:.2f} GHz\n{cores}",
@@ -85,7 +85,7 @@ return {
         },
         memory = {
             type = "memory",
-            format = "{used:.1f} GB", -- {used} is gibibytes in use, as a double
+            format = "{used:>4.1f} GB", -- {used} is gibibytes in use, as a double, padded to four characters so the width holds
             -- {total}, {available}, {cached}, {committed} and {commit_limit} are gibibytes too, {percent} the share in use
             tooltip = "{used:.1f} of {total:.0f} GB ({percent}%)\nCached {cached:.1f} GB\nCommitted {committed:.1f} of {commit_limit:.0f} GB",
             icon = "\u{EFC5}",

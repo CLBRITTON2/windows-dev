@@ -15,6 +15,8 @@ The rules terminus reviews against (naming, comments, tests, simplicity) live on
 - Plain `if`/`else` over a ternary.
 - Keep OOP simple and readable with limited inheritance.
 - All imports at the top of the file.
+- A program's entry point (Go's `main.go`) only starts the program: it calls one function in an internal package
+  and exits on its error. Flag parsing, setup and the work itself live in internal packages.
 - Follow DRY, KISS, YAGNI. Check whether the logic already exists before writing new code.
 
 ## Naming
