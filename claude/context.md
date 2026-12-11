@@ -33,11 +33,8 @@ terminus reviews, scratch files, context upkeep) lives in `~/dev/agents/CLAUDE.m
 - Prefer `rg` for searching code and files. Prefer non-interactive flags over interactive prompts.
 - Every path in a command handed to me is absolute (scripts, configs, logs, build outputs), so it runs from any
   directory.
-- The Bash tool is Git Bash. Write Windows paths with forward slashes (`C:/Users/...`) or quoted, since Bash strips
-  unquoted backslashes. Start every `gh api` call with `gh api -X GET`. Run a PowerShell script with
-  `pwsh -NoProfile -File <script>`, never `-ExecutionPolicy Bypass`.
-- Never `cd` in the Bash tool. Pass absolute paths, or the tool's own directory flag (`git -C`, `go -C`).
-- Open a file with the Read tool before editing it. A `cat` or `sed` read does not count for Edit.
+- The Bash tool is Git Bash. Run a PowerShell script with `pwsh -NoProfile -File <script>`, never
+  `-ExecutionPolicy Bypass`. `claude/hooks/pre-tool-use-hook.ps1` blocks the other Bash mistakes and says why.
 
 ## GitHub Actions
 

@@ -1,7 +1,8 @@
 # Code rules
 
 The rules terminus reviews against (naming, comments, tests, simplicity) live only in its canon,
-`~/dev/windows-dev/terminus/canon`, one file per rule. Read them before writing code. The rules below are the rest.
+`~/dev/windows-dev/terminus/canon`, one file per rule. `lint-edited-lines.ps1` and the terminus review enforce them,
+so read a canon file only when a finding names it. The rules below are the rest.
 
 ## Code style
 

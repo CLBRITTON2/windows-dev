@@ -50,6 +50,67 @@ if ($json.tool_name -eq "Bash") {
         }
     }
 
+    # windows-dev's herdr\focus-file\record-edited-dir.ps1 reads the repo from the command text, so a variable hides it.
+    if ($cmd -cmatch "(?:^|[;&|(\n])\s*git\s+(?:[^\s;&|]+\s+)*?-C\s+[""']?\$") {
+        @{
+            decision = "block"
+            reason   = "Write the repo path in 'git -C <path>' literally, never through a shell variable."
+        } | ConvertTo-Json -Compress
+        exit 0
+    }
+
+    # A code commit needs a clean terminus review started after its last edit. 'Review: user approved' in the message
+    # passes a change the user accepted after a third review that was not clean.
+    foreach ($commit in [regex]::Matches($dataUnquoted, "\bgit\s+(?<options>$gitOptions)commit(?![\w-])")) {
+        if ($cmd -match 'Review: user approved') {
+            break
+        }
+        $repoPath = [regex]::Match($commit.Groups['options'].Value, '(?:^|\s)-C\s+(?<path>\S+)').Groups['path'].Value
+        if (-not $repoPath) {
+            $repoPath = $json.cwd
+        }
+        [string]$repoRoot = & git -C $repoPath rev-parse --show-toplevel
+        [int]$rootExitCode = $LASTEXITCODE
+        [string[]]$trackedChanges = & git -C $repoPath diff --name-only --diff-filter=d HEAD
+        [int]$diffExitCode = $LASTEXITCODE
+        [string[]]$untrackedFiles = & git -C $repoPath ls-files --others --exclude-standard --full-name
+        if ($rootExitCode -ne 0 -or $diffExitCode -ne 0 -or $LASTEXITCODE -ne 0) {
+            @{
+                decision = "block"
+                reason   = "The review check before a commit could not read the changes of '$repoPath' with git. Pass the repo as 'git -C <unquoted absolute path> commit'."
+            } | ConvertTo-Json -Compress
+            exit 0
+        }
+        # --diff-filter=d leaves out deleted files, so a commit that only deletes code passes unreviewed.
+        [System.IO.FileInfo[]]$changedCode = @($trackedChanges) + @($untrackedFiles) |
+            Where-Object { $_ -and $_ -notmatch '\.md$' } |
+            ForEach-Object { Get-Item -LiteralPath (Join-Path $repoRoot $_) }
+        if (-not $changedCode) {
+            continue
+        }
+        # A worktree at dev/worktrees/<repo path>/<folder> reviews as the project named by the repo path's last part.
+        [string]$rootRelative = ($repoRoot -replace '\\', '/') -replace "(?i)^[a-z]:/users/$userName/dev/", ''
+        [string]$project = Split-Path -Leaf ($rootRelative -replace '^worktrees/(.+)/[^/]+$', '$1')
+        [datetime]$lastEdit = ($changedCode | Measure-Object LastWriteTimeUtc -Maximum).Maximum
+        [string]$reviewsDir = Join-Path $env:USERPROFILE ".local/share/terminus/$project"
+        $latestReview = Get-ChildItem $reviewsDir -Filter 'result.json' -Recurse -Depth 1 -ErrorAction Ignore |
+            Sort-Object LastWriteTimeUtc |
+            Select-Object -Last 1
+        [bool]$reviewedClean = $false
+        if ($latestReview) {
+            $reviewStatus = Get-Content (Join-Path $latestReview.DirectoryName 'status.json') -Raw | ConvertFrom-Json
+            $reviewResult = Get-Content $latestReview.FullName -Raw | ConvertFrom-Json
+            $reviewedClean = $reviewResult.verdict -eq 'clean' -and ([datetime]$reviewStatus.started_at).ToUniversalTime() -gt $lastEdit
+        }
+        if (-not $reviewedClean) {
+            @{
+                decision = "block"
+                reason   = "Commit a code change only after a clean terminus review started after its last edit (start_review with repo_path $repoRoot, then collect_review). The latest review of project '$project' is not clean or is older than the last edit of a changed file. After the user approves a change past round 3, add 'Review: user approved' to the commit message."
+            } | ConvertTo-Json -Compress
+            exit 0
+        }
+    }
+
     # A cd carries into every later Bash call, so each command's meaning would depend on call history.
     if ($cmd -match '(^|;|\n|&&|\|\|)\s*cd\s') {
         @{
