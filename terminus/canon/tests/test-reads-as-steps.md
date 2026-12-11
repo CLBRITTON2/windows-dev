@@ -72,4 +72,8 @@ Do not flag a type declared at package level in a test file (a fake, or a fixtur
 share, such as signers made on a controller), or a loop that applies the same one check to every item of a list of plain
 values, as long as no item carries its own expected result. Do not flag a golden test that finds its cases as folders or
 files on disk at run time and compares each to the expected output stored beside it, since a new case is added by
-capturing data, not by writing code.
+capturing data, not by writing code. A map whose keys only name plain input values that share one expected result is
+a list of plain values.
+
+Do not flag a package-level `const` or `var` that exists on the base branch, or a new use of one: a sibling test that
+reuses `restartTestTimeout` follows the repo. Flag only one the change adds.

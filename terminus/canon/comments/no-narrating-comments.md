@@ -82,3 +82,7 @@ internal struct WINHTTP_CURRENT_USER_IE_PROXY_CONFIG
 Do not flag comments present on the base branch that the change leaves true. Do not flag a one-line comment that
 gives a reason, a constraint or a pointer. A one-line doc comment is allowed only where a linter the repo runs requires
 one on that identifier.
+
+A script's comment-based help (`.SYNOPSIS`, `.DESCRIPTION`, `.PARAMETER`, `.EXAMPLE`) and a script's usage text are
+user documentation that `Get-Help` or `--help` shows. Flag only a line in them that restates a parameter name, and
+do not apply the one-line limit.

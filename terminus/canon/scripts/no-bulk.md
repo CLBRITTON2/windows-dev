@@ -45,4 +45,5 @@ dotnet build
 
 ## boundary
 
-Do not flag output a CI system parses (`::group::`, `##[error]`) or a final line that reports a result.
+Do not flag output a CI system parses (`::group::`, `##[error]`) or a final line that reports a result. Do not flag
+one line before a step that runs for minutes, or a line that names where a log is written.

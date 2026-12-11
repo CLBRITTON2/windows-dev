@@ -34,6 +34,9 @@ Flag:
 - a new branch, command, option or error path in tested code with no test that reaches it
 - a test added for a fix that would pass on the base just as well
 
+In a repo with a harness that runs the built program, the missing test for a key, command or screen is a case in that
+harness, as `run-the-software` says. Ask for a unit test only for logic with many input cases.
+
 ## example
 
 Bad: a fix to how `ParseProxyConfig` handles an empty port, with no test, while `ParseProxyConfig` has a table of
@@ -45,4 +48,5 @@ Good: a new row in that table with an empty port, which fails on the base and pa
 
 Do not flag code the repo has no tests for and no harness to test, a change to scripts, docs, configs or build
 files, or a refactor that keeps behavior and leaves the existing tests passing. Name the test file the change should
-have touched.
+have touched. Do not ask for a test that needs a new fake server, a new helper file or a test style the repo does
+not use: say what is untested instead.

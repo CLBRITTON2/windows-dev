@@ -29,7 +29,8 @@ so read a canon file only when a finding names it. The rules below are the rest.
   `DrivePKCEFlow`.
 - A method that only returns a value is a noun, with no `Get` or `Resolve`: `PayloadEnrollMode`, `SavedZetConfig`.
 - A parameter says what it is for, not its shape: `destination`, not `folder`.
-- When a change alters what a thing does or holds (scheme, unit, one vs many), rename it in the same change:
+- When a change alters what a thing's own body does or holds (scheme, unit, one vs many), rename it in the same
+  change. A change to its callers or neighbors is no reason to rename it:
   `HttpUrl` to `HttpsUrl`, `StableFrameTimeoutMs` to `StableFrameMaxCaptures`, `PurgeIdentitiesByExternalId` to
   `PurgeIdentityByExternalId`.
 - An assert helper names the exact fact it checks: `assertMfaEnabled`, not `assertValidMfaIdState`.

@@ -62,7 +62,7 @@ if ($LASTEXITCODE -ne 0) { throw "go install calmpane failed (exit $LASTEXITCODE
 # The fork's go.mod still declares github.com/michaelquigley/terminus, so go install of the fork's path fails. Build
 # the fork's claude-reviewer-schema commit (Claude Code rejects upstream's 2020-12 findings schema) from an archive.
 Write-Step 'terminus'
-$terminusCommit = '86a3f47'
+$terminusCommit = '40a7b69'
 $terminusSource = Join-Path $env:TEMP "terminus-$terminusCommit"
 $terminusZip = "$terminusSource.zip"
 git -C (Join-Path $devRoot 'CLBRITTON2\terminus') archive --format=zip -o $terminusZip $terminusCommit

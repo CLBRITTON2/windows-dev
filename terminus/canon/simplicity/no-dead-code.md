@@ -16,6 +16,8 @@ territory:
   - "**/*.lua"
   - "**/*.ps1"
   - "**/*.sh"
+  - "**/*.xaml"
+  - "**/*.css"
 ---
 
 ## statement
@@ -48,3 +50,7 @@ Good: `parseProxy` deleted in the same change.
 Do not flag an exported API used outside the repo, a function a framework calls by name or reflection (a test, a
 handler, an interface method), or code the change did not touch that was already dead on the base. Name the code
 and say where you searched for callers.
+
+Never flag the check of a return code, an error or a NULL result from a call that can fail, even when the callers
+make the failure unlikely. If the failure cannot happen, the fix is to stop making the call, never to drop its check
+and leave the result unread.

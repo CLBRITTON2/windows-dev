@@ -49,4 +49,8 @@ Good: the name ZET's integration tests use for the same wait.
 ## boundary
 
 Do not flag a name with no existing counterpart that is named for what it does. Name the existing identifier and its
-file in the finding.
+file in the finding. Do not flag a local named for a transformation of an existing value (`trimmedDir`,
+`parsedUrl`).
+
+When the change renamed something the task did not need renamed, the fix is to keep the existing name. Never suggest
+spreading the new name to the other uses, since `no-churn` flags that.

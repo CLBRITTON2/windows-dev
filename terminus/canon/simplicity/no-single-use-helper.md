@@ -46,3 +46,7 @@ Do not flag a helper of ten or more lines that is one whole protocol exchange (o
 request, read and return the reply), such as `SendConnectAsync` called by `TestAsync`, or a pure function whose early
 returns map a reply to a result, such as `DescribeConnectReply`. Inlining either mixes I/O or a mapping into a caller
 that sets UI or state. A helper that only wraps one call in a try/catch, or builds one path, is still flagged.
+
+Do not flag a named constant for a tuning value (a timeout, a size, a hold, a threshold) whose name says its unit or
+purpose: inlining it leaves a bare number that needs a comment. Do not flag a named local: a local is not a helper,
+and `small-diff-stays-small` asks for one to hold a compound condition. Do not flag a separate script file.

@@ -50,4 +50,5 @@ Good, for a scenario: `serviceAccessRevokedByMfaCheckAndRestoredByMfaEnroll`, `r
 
 Do not flag names that drop words the package already says, or a scenario name that leaves out the checks made on the
 way. Do not flag `And` joining a scenario's start and end (`revokedByMfaCheckAndRestoredByMfaEnroll`). Flag a long name
-for one of the patterns above, not for its length.
+for one of the patterns above, not for its length. Do not ask to rename a scenario test because a check was folded into
+it: the name keeps the scenario's start and end.

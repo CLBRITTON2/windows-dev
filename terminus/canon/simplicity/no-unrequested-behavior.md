@@ -16,6 +16,7 @@ territory:
   - "**/*.lua"
   - "**/*.ps1"
   - "**/*.sh"
+  - "**/*.xaml"
 ---
 
 ## statement
