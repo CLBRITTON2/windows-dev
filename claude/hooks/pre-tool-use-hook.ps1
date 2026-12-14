@@ -82,8 +82,9 @@ if ($json.tool_name -eq "Bash") {
             exit 0
         }
         # --diff-filter=d leaves out deleted files, so a commit that only deletes code passes unreviewed.
+        # Storytime story files are prose and steps, not code, so they pass unreviewed too.
         [System.IO.FileInfo[]]$changedCode = @($trackedChanges) + @($untrackedFiles) |
-            Where-Object { $_ -and $_ -notmatch '\.md$' } |
+            Where-Object { $_ -and $_ -notmatch '\.md$|^context/.+/storytime/[^/]+\.yaml$' } |
             ForEach-Object { Get-Item -LiteralPath (Join-Path $repoRoot $_) }
         if (-not $changedCode) {
             continue
