@@ -76,6 +76,16 @@ if ($LASTEXITCODE -ne 0) {
     if ($LASTEXITCODE -ne 0) { throw "claude mcp add terminus failed (exit $LASTEXITCODE)" }
 }
 
+# The MCP server resolves its drivers next to storytime.exe, so it is built in the clone root.
+Write-Step 'storytime MCP server'
+& go -C (Join-Path $devRoot 'storytime') build -o storytime.exe ./cmd/storytime
+if ($LASTEXITCODE -ne 0) { throw "go build storytime failed (exit $LASTEXITCODE)" }
+& claude mcp get storytime *> $null
+if ($LASTEXITCODE -ne 0) {
+    & claude mcp add --scope user storytime -- (Join-Path $devRoot 'storytime\storytime.exe') mcp
+    if ($LASTEXITCODE -ne 0) { throw "claude mcp add storytime failed (exit $LASTEXITCODE)" }
+}
+
 # The csharp-lsp plugin runs csharp-ls from ~\.dotnet\tools. 0.21.0 and later target net10.0, which the .NET 9 SDK
 # cannot install.
 Write-Step 'csharp-ls'
