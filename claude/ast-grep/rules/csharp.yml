@@ -5,6 +5,16 @@ severity: error
 rule:
   kind: conditional_expression
 ---
+id: no-block-lambda-cs
+language: csharp
+message: No lambda with a block body. Write a named method and pass it.
+severity: error
+rule:
+  kind: lambda_expression
+  has:
+    field: body
+    kind: block
+---
 id: no-loose-type-cs
 language: csharp
 message: Strict typing everywhere. Write the type instead of var or dynamic.

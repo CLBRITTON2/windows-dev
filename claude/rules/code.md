@@ -14,6 +14,7 @@ so read a canon file only when a finding names it. The rules below are the rest.
 - Write pure functions: modify return values, never input parameters or global state.
 - Single purpose per function. No multi-mode behavior, no flag parameters that switch logic.
 - Plain `if`/`else` over a ternary.
+- No lambda with a block body (`=> { ... }`): write a named method and pass it. A one-expression lambda is fine.
 - Keep OOP simple and readable with limited inheritance.
 - All imports at the top of the file.
 - A program's entry point (Go's `main.go`) only starts the program: it calls one function in an internal package
@@ -28,6 +29,8 @@ so read a canon file only when a finding names it. The rules below are the rest.
 - Name for the concept, not the tool or transport behind it: `OpenCommandPipe`, not `DialIPC`. `DriveIdPFlow`, not
   `DrivePKCEFlow`.
 - A method that only returns a value is a noun, with no `Get` or `Resolve`: `PayloadEnrollMode`, `SavedZetConfig`.
+  C# follows the .NET guidelines instead: a value with no parameters is a noun property (`SavedZetConfig`), and a
+  method with parameters is a verb (`ParseUsername(url)`, `FormatProxyUrl(host, port)`).
 - A parameter says what it is for, not its shape: `destination`, not `folder`.
 - When a change alters what a thing's own body does or holds (scheme, unit, one vs many), rename it in the same
   change. A change to its callers or neighbors is no reason to rename it:
