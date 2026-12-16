@@ -132,6 +132,8 @@ if ($json.tool_name -eq "Bash") {
 			($subcommand -ceq 'config' -and $rest -notmatch '\s(--unset\S*|--add|--replace-all|--rename-section|--remove-section|--edit|-e)\b' -and
 				($rest -match '^\s+(get|list)\b|\s(--get\S*|--list|-l)\b' -or $operands.Count -eq 1)) -or
 			($subcommand -ceq 'remote' -and $rest -notmatch '^\s+(add|remove|rm|rename|set-\S+|prune|update)\b') -or
+			# A clone made without its origin fails perusal's sync all, and adding one moves no history.
+			($subcommand -ceq 'remote' -and $rest -cmatch '^\s+add\s+origin\s+https://github\.com/[\w.-]+/[\w.-]+\s*$') -or
 			# git lists when given any of these flags, and refuses a branch name after -a or -r.
 			($subcommand -ceq 'branch' -and ($rest -match '\s(--(list|show-current|contains|no-contains|merged|no-merged|points-at|verbose|all|remotes)\b|-[alrv]+\b)' -or $operands.Count -eq 0)) -or
 			($subcommand -ceq 'archive' -and ($rest -replace '\\', '/') -notmatch ('(?i)(?:-o\s*|--output[=\s]\s*)["'']?(?:(?:[a-z]:|/[a-z])?/users/' + $userName + '/dev/|~/dev/)')) -or
@@ -143,7 +145,7 @@ if ($json.tool_name -eq "Bash") {
 		if ($git.Groups['options'].Value -cmatch '(^|\s)(-C\s|--git-dir|--work-tree)' -and -not $allowedWithPath) {
 			@{
 				decision = "block"
-				reason   = "'git -C <path>' and 'git --git-dir=<path>' allow only add, rm, mv, commit, fetch, switch, worktree add, rebase and cherry-pick under C:/Users/<user>/dev/worktrees, the read-only subcommands (status, log, diff, show, blame, rev-parse, rev-list, merge-base, ls-files, ls-tree, ls-remote, check-ignore, check-attr, grep, describe, shortlog, for-each-ref, cat-file, fsck) and the reading forms of tag, config, remote, branch, reflog, worktree list, stash list/show, hash-object without -w, symbolic-ref and archive to a path outside ~/dev."
+				reason   = "'git -C <path>' and 'git --git-dir=<path>' allow only add, rm, mv, commit, fetch, switch, worktree add, rebase and cherry-pick under C:/Users/<user>/dev/worktrees, the read-only subcommands (status, log, diff, show, blame, rev-parse, rev-list, merge-base, ls-files, ls-tree, ls-remote, check-ignore, check-attr, grep, describe, shortlog, for-each-ref, cat-file, fsck) and the reading forms of tag, config, remote (plus remote add origin with a GitHub https URL), branch, reflog, worktree list, stash list/show, hash-object without -w, symbolic-ref and archive to a path outside ~/dev."
 			} | ConvertTo-Json -Compress
 			exit 0
 		}

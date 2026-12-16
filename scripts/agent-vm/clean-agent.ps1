@@ -7,7 +7,9 @@
   Claude Code gives every session a folder at %TEMP%\claude\<project>\<session id> (its scratchpad and background
   task output) and never deletes it. A session is idle once neither its transcript under ~\.claude\projects nor any
   file in that folder has been written for $idleDays days and no running claude.exe was started with --resume on it.
-  Idle folders are deleted, the rest are kept. Prints every session folder with its size and what happened to it.
+  Newer versions put the scratchpad at %TEMP%\claude\s\<12-digit id> instead, which names no session: that folder is
+  idle once no file in it has been written for $idleDays days. Idle folders are deleted, the rest are kept. Prints
+  every session folder with its size and what happened to it.
 
   A resumed session finds its scratchpad gone, so anything worth keeping belongs in the agents repo context files.
 #>
@@ -20,6 +22,8 @@ $idleDays = 7
 $scratchRoot = Join-Path $env:TEMP 'claude'
 $transcriptRoot = Join-Path $HOME '.claude\projects'
 $sessionIdPattern = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+$scratchpadIdParentName = 's'
+$scratchpadIdPattern = '^\d{12}$'
 
 enum SessionAction {
     Delete
@@ -53,7 +57,9 @@ function Get-SessionFolder([string]$scratchRoot, [string]$transcriptRoot, [strin
     $sessions = @()
     foreach ($projectDir in Get-ChildItem $scratchRoot -Directory -Force) {
         foreach ($sessionDir in Get-ChildItem $projectDir.FullName -Directory -Force) {
-            if ($sessionDir.Name -notmatch $sessionIdPattern) {
+            $isScratchpadIdFolder = $projectDir.Name -eq $scratchpadIdParentName -and
+                $sessionDir.Name -match $scratchpadIdPattern
+            if ($sessionDir.Name -notmatch $sessionIdPattern -and -not $isScratchpadIdFolder) {
                 continue
             }
             # A repro can leave a deny ACE in its scratchpad: report and keep that session instead of aborting the run
